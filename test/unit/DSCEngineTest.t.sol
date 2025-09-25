@@ -186,67 +186,62 @@ contract DSCEngineTest is Test {
     }
 
     // Liquidation Tests
-    // function testLiquidate() public depositCollateral {
-    //     uint256 dscToMint = 5000e18; // 5000 DSC
-    //     uint256 debtToCover = 2500e18; // 2500 DSC
+    function testLiquidate() public depositCollateral {
+        uint256 dscToMint = 5000e18; // 5000 DSC
+        uint256 debtToCover = 2500e18; // 2500 DSC
 
-    //     vm.startPrank(USER);
-    //     dsce.mintDsc(dscToMint);
-    //     vm.stopPrank();
+        vm.startPrank(USER);
+        dsce.mintDsc(dscToMint);
+        vm.stopPrank();
 
-    //     // Simulate a price drop to break the health factor
-    //     // Update the price feed to reduce the value of ETH
-    //     MockV3Aggregator ethUsdPriceFeedMock = MockV3Aggregator(ethUsdPriceFeed);
-    //     ethUsdPriceFeedMock.updateAnswer(500e8); // Update ETH price to $1000
+        // Simulate a price drop to break the health factor
+        // Update the price feed to reduce the value of ETH
+        MockV3Aggregator ethUsdPriceFeedMock = MockV3Aggregator(ethUsdPriceFeed);
+        ethUsdPriceFeedMock.updateAnswer(500e8); // Update ETH price to $1000
 
-    //     // Verify that the health factor is broken
-    //     uint256 healthFactor = dsce.getHealthFactor(USER);
-    //     assertLt(healthFactor, 1e18); // Ensure health factor is below the threshold
+        // Verify that the health factor is broken
+        uint256 healthFactor = dsce.getHealthFactor(USER);
+        assertLt(healthFactor, 1e18); // Ensure health factor is below the threshold
 
-    //     address liquidator = makeAddr("liquidator");
-    //     ERC20Mock(weth).mint(liquidator, (STARTING_ERC20_BALANCE ^ 4));
+        ERC20Mock(weth).mint(liquidator, (STARTING_ERC20_BALANCE ^ 4));
 
-    //     // vm.prank(address(dsce));
-    //     // DecentralizedStableCoin(address(dsce.getI_dsc())).mint(liquidator, debtToCover);
+        // vm.prank(address(dsce));
+        // DecentralizedStableCoin(address(dsce.getI_dsc())).mint(liquidator, debtToCover);
 
-    //     vm.startPrank(liquidator);
-    //     dsce.mintDsc(debtToCover);
-    //     DecentralizedStableCoin(address(dsce.getI_dsc())).approve(address(dsce), debtToCover);
-    //     ERC20Mock(weth).approve(address(dsce), (STARTING_ERC20_BALANCE * 1000e8));
-    //     dsce.liquidate(weth, USER, debtToCover);
-    //     vm.stopPrank();
+        vm.startPrank(liquidator);
+        dsce.mintDsc(debtToCover);
+        DecentralizedStableCoin(address(dsce.getI_dsc())).approve(address(dsce), debtToCover);
+        ERC20Mock(weth).approve(address(dsce), (STARTING_ERC20_BALANCE * 1000e8));
+        dsce.liquidate(weth, USER, debtToCover);
+        vm.stopPrank();
 
-    //     (uint256 totalDscMinted,) = dsce.getAccountInformation(USER);
-    //     assertEq(totalDscMinted, (dscToMint - debtToCover));
-    // }
+        (uint256 totalDscMinted,) = dsce.getAccountInformation(USER);
+        assertEq(totalDscMinted, (dscToMint - debtToCover));
+    }
 
     function testRevertsIfLiquidateWithHealthyUser() public depositCollateral mintDsc {
-        // address liquidator = makeAddr("liquidator");
-        // uint256 debtToCover = 2500e18; // 2500 DSC
-
         vm.startPrank(liquidator);
         vm.expectRevert(DSCEngine.DSCEngine__HealthFactorOk.selector);
         dsce.liquidate(weth, USER, collateralToCover);
         vm.stopPrank();
     }
 
-    // function testRevertsIfLiquidateDoesNotImproveHealthFactor() public depositCollateral {
-    //     uint256 dscToMint = 50000e18; // 50000 DSC
-    //     uint256 debtToCover = 1000e18; // 1000 DSC
+    function testRevertsIfLiquidateDoesNotImproveHealthFactor() public depositCollateral {
+        uint256 dscToMint = 50000e18; // 50000 DSC
+        uint256 debtToCover = 1000e18; // 1000 DSC
 
-    //     vm.startPrank(USER);
-    //     dsce.mintDsc(dscToMint);
-    //     vm.stopPrank();
+        vm.startPrank(USER);
+        dsce.mintDsc(dscToMint);
+        vm.stopPrank();
 
-    //     address liquidator = makeAddr("liquidator");
-    //     ERC20Mock(weth).mint(liquidator, STARTING_ERC20_BALANCE);
+        ERC20Mock(weth).mint(liquidator, STARTING_ERC20_BALANCE);
 
-    //     vm.startPrank(liquidator);
-    //     ERC20Mock(weth).approve(address(dsce), STARTING_ERC20_BALANCE);
-    //     vm.expectRevert(DSCEngine.DSCEngine__HealthFactorNotImproved.selector);
-    //     dsce.liquidate(weth, USER, debtToCover);
-    //     vm.stopPrank();
-    // }
+        vm.startPrank(liquidator);
+        ERC20Mock(weth).approve(address(dsce), STARTING_ERC20_BALANCE);
+        vm.expectRevert(DSCEngine.DSCEngine__HealthFactorNotImproved.selector);
+        dsce.liquidate(weth, USER, debtToCover);
+        vm.stopPrank();
+    }
 
     // Account Info tests
     function testGetAccountInformation() public depositCollateral mintDsc {
